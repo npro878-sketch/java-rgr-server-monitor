@@ -6,8 +6,13 @@ import java.util.List;
 import monitor.metrics.Metric;
 import monitor.report.Report;
 
-record Settings(Path input, double cpuLimit, double ramLimit, int periodSeconds,
-                LocalDateTime from, LocalDateTime to) {
+record Settings(
+        Path input,
+        double cpuLimit,
+        double ramLimit,
+        int periodSeconds,
+        LocalDateTime from,
+        LocalDateTime to) {
 
     static Settings parse(String[] args) {
         int size = args.length;

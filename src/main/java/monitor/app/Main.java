@@ -17,8 +17,7 @@ public final class Main {
     private static final Logger LOG = Logger.getLogger(Main.class.getName());
     private static final int REPLAY_DELAY_MILLIS = 250;
 
-    private Main() {
-    }
+    private Main() {}
 
     public static void main(String[] args) {
         LOG.info("Мониторинг запущен");
@@ -40,11 +39,15 @@ public final class Main {
             List<Metric> input = MetricFile.read(settings.input());
             LOG.info("Прочитано корректных замеров: " + input.size());
 
-            List<Metric> journal = SensorReplay.run(input, settings.periodSeconds(),
-                    REPLAY_DELAY_MILLIS, snapshot -> {
-                        System.out.println("\nПромежуточная сводка");
-                        System.out.print(settings.formatReport(snapshot));
-                    });
+            List<Metric> journal =
+                    SensorReplay.run(
+                            input,
+                            settings.periodSeconds(),
+                            REPLAY_DELAY_MILLIS,
+                            snapshot -> {
+                                System.out.println("\nПромежуточная сводка");
+                                System.out.print(settings.formatReport(snapshot));
+                            });
 
             String report = settings.formatReport(journal);
             Files.writeString(output, report, StandardCharsets.UTF_8);

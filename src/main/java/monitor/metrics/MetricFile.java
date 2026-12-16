@@ -16,8 +16,7 @@ public final class MetricFile {
     private static final Logger LOG = Logger.getLogger(MetricFile.class.getName());
     private static final String HEADER = "server,timestamp,cpu,ram";
 
-    private MetricFile() {
-    }
+    private MetricFile() {}
 
     public static List<Metric> read(Path path) throws IOException {
         List<Metric> metrics = new ArrayList<>();

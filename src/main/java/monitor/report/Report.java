@@ -10,11 +10,10 @@ import monitor.metrics.Metric;
 
 public final class Report {
 
-    private Report() {
-    }
+    private Report() {}
 
-    public static List<ServerStats> summarize(List<Metric> metrics, LocalDateTime from,
-                                              LocalDateTime to) {
+    public static List<ServerStats> summarize(
+            List<Metric> metrics, LocalDateTime from, LocalDateTime to) {
         Map<String, List<Metric>> byServer = new TreeMap<>();
         for (Metric metric : metrics) {
             // Записи ровно на границах тоже входят в период.
@@ -29,8 +28,12 @@ public final class Report {
         return result;
     }
 
-    public static String format(List<Metric> metrics, LocalDateTime from, LocalDateTime to,
-                                double cpuLimit, double ramLimit) {
+    public static String format(
+            List<Metric> metrics,
+            LocalDateTime from,
+            LocalDateTime to,
+            double cpuLimit,
+            double ramLimit) {
         List<ServerStats> stats = summarize(metrics, from, to);
         int rows = 0;
         for (ServerStats item : stats) {
@@ -42,18 +45,25 @@ public final class Report {
 
         List<String> alerts = new ArrayList<>();
         for (ServerStats item : stats) {
-            text.append(String.format(Locale.ROOT,
-                    "%s | замеров: %d | CPU сред./макс.: %.2f%% / %.2f%%"
-                            + " | RAM сред./макс.: %.2f%% / %.2f%%\n",
-                    item.server(), item.count(), item.avgCpu(), item.maxCpu(),
-                    item.avgRam(), item.maxRam()));
+            text.append(
+                    String.format(
+                            Locale.ROOT,
+                            "%s | замеров: %d | CPU сред./макс.: %.2f%% / %.2f%%"
+                                    + " | RAM сред./макс.: %.2f%% / %.2f%%\n",
+                            item.server(),
+                            item.count(),
+                            item.avgCpu(),
+                            item.maxCpu(),
+                            item.avgRam(),
+                            item.maxRam()));
             if (item.exceeds(cpuLimit, ramLimit)) {
                 alerts.add(item.server());
             }
         }
 
-        text.append(String.format(Locale.ROOT, "Серверы с CPU > %s%% или RAM > %s%%: ",
-                cpuLimit, ramLimit));
+        text.append(
+                String.format(
+                        Locale.ROOT, "Серверы с CPU > %s%% или RAM > %s%%: ", cpuLimit, ramLimit));
         text.append(alerts.isEmpty() ? "нет" : String.join(", ", alerts)).append('\n');
         return text.toString();
     }

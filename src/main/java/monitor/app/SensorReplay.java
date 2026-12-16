@@ -21,11 +21,13 @@ final class SensorReplay {
     private static final Logger LOG = Logger.getLogger(SensorReplay.class.getName());
     private static final int SENSOR_COUNT = 3;
 
-    private SensorReplay() {
-    }
+    private SensorReplay() {}
 
-    static List<Metric> run(List<Metric> input, int periodSeconds, int delayMillis,
-                            Consumer<List<Metric>> printSummary)
+    static List<Metric> run(
+            List<Metric> input,
+            int periodSeconds,
+            int delayMillis,
+            Consumer<List<Metric>> printSummary)
             throws InterruptedException, ExecutionException {
         MetricJournal journal = new MetricJournal();
 
@@ -33,22 +35,28 @@ final class SensorReplay {
         List<Callable<Void>> tasks = new ArrayList<>();
         for (int sensor = 0; sensor < SENSOR_COUNT; sensor++) {
             int firstRow = sensor;
-            tasks.add(() -> {
-                for (int row = firstRow; row < input.size(); row += SENSOR_COUNT) {
-                    Thread.sleep(delayMillis);
-                    journal.add(input.get(row));
-                }
-                return null;
-            });
+            tasks.add(
+                    () -> {
+                        for (int row = firstRow; row < input.size(); row += SENSOR_COUNT) {
+                            Thread.sleep(delayMillis);
+                            journal.add(input.get(row));
+                        }
+                        return null;
+                    });
         }
 
-        try (ExecutorService sensors = Executors.newFixedThreadPool(SENSOR_COUNT,
-                     Thread.ofPlatform().name("sensor-", 1).factory());
-                ScheduledExecutorService background = Executors.newSingleThreadScheduledExecutor(
-                     Thread.ofPlatform().name("summary").factory())) {
-            ScheduledFuture<?> periodic = background.scheduleAtFixedRate(
-                    () -> showSummary(journal, printSummary),
-                    periodSeconds, periodSeconds, TimeUnit.SECONDS);
+        try (ExecutorService sensors =
+                        Executors.newFixedThreadPool(
+                                SENSOR_COUNT, Thread.ofPlatform().name("sensor-", 1).factory());
+                ScheduledExecutorService background =
+                        Executors.newSingleThreadScheduledExecutor(
+                                Thread.ofPlatform().name("summary").factory())) {
+            ScheduledFuture<?> periodic =
+                    background.scheduleAtFixedRate(
+                            () -> showSummary(journal, printSummary),
+                            periodSeconds,
+                            periodSeconds,
+                            TimeUnit.SECONDS);
             try {
                 for (Future<Void> task : sensors.invokeAll(tasks)) {
                     task.get(); // Здесь главный поток замечает сбой датчика.

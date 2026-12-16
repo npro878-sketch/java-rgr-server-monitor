@@ -3,8 +3,8 @@ package monitor.report;
 import java.util.List;
 import monitor.metrics.Metric;
 
-public record ServerStats(String server, int count, double avgCpu, double maxCpu,
-                          double avgRam, double maxRam) {
+public record ServerStats(
+        String server, int count, double avgCpu, double maxCpu, double avgRam, double maxRam) {
 
     static ServerStats calculate(String server, List<Metric> metrics) {
         double sumCpu = 0;
